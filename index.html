@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ritma — Planner Harian, Mingguan & Bulanan</title>
+  <meta name="description" content="Planner produktivitas lengkap untuk mengatur tugas harian, mingguan, bulanan, time-blocking, kebiasaan, Pomodoro fokus, catatan, dan statistik." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Crect x='1' y='0' width='2' height='1' fill='%23FFE3EE'/%3E%3Crect x='4' y='0' width='2' height='1' fill='%23FFB7D2'/%3E%3Crect x='0' y='1' width='7' height='2' fill='%23FFB7D2'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23FFE28A'/%3E%3Crect x='1' y='3' width='5' height='2' fill='%23F489B3'/%3E%3Crect x='1' y='5' width='2' height='1' fill='%23DC5F92'/%3E%3Crect x='4' y='5' width='2' height='1' fill='%23DC5F92'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/views.css" />
+  <link rel="stylesheet" href="css/sakura.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Mobile overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav="dashboard">
+          <div class="brand-mark" id="brandSakuraMark" aria-hidden="true"></div>
+          <div class="brand-text">
+            <span class="brand-name">Ritma</span>
+            <span class="brand-sub" data-i18n="brandSub">Planner & Fokus</span>
+          </div>
+        </a>
+        <button class="icon-btn mobile-close-btn" id="closeSidebarBtn" aria-label="Tutup menu">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <button class="quick-add-sidebar-btn" id="sidebarNewTaskBtn" type="button">
+        <span data-icon="plus"></span>
+        <span data-i18n="newTask">Tugas Baru</span>
+        <kbd>N</kbd>
+      </button>
+
+      <nav class="nav-list" id="mainNav">
+        <div class="nav-section-label" data-i18n="navPlanner">PLANNER</div>
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <span data-icon="home"></span>
+          <span class="nav-label" data-i18n="viewDashboard">Beranda</span>
+        </button>
+        <button class="nav-item" data-view="daily" type="button">
+          <span data-icon="sun"></span>
+          <span class="nav-label" data-i18n="viewDaily">Harian</span>
+          <span class="nav-badge" id="badgeToday">0</span>
+        </button>
+        <button class="nav-item" data-view="weekly" type="button">
+          <span data-icon="columns"></span>
+          <span class="nav-label" data-i18n="viewWeekly">Mingguan</span>
+        </button>
+        <button class="nav-item" data-view="monthly" type="button">
+          <span data-icon="calendar"></span>
+          <span class="nav-label" data-i18n="viewMonthly">Bulanan</span>
+        </button>
+        <button class="nav-item" data-view="tasks" type="button">
+          <span data-icon="checkSquare"></span>
+          <span class="nav-label" data-i18n="viewTasks">Semua Tugas</span>
+          <span class="nav-badge warn hidden" id="badgeOverdue">0</span>
+        </button>
+
+        <div class="nav-section-label" data-i18n="navTools">PRODUKTIVITAS</div>
+        <button class="nav-item" data-view="habits" type="button">
+          <span data-icon="flame"></span>
+          <span class="nav-label" data-i18n="viewHabits">Kebiasaan</span>
+        </button>
+        <button class="nav-item" data-view="focus" type="button">
+          <span data-icon="timer"></span>
+          <span class="nav-label" data-i18n="viewFocus">Fokus</span>
+          <span class="nav-pill-live hidden" id="focusLiveDot"></span>
+        </button>
+        <button class="nav-item" data-view="notes" type="button">
+          <span data-icon="stickyNote"></span>
+          <span class="nav-label" data-i18n="viewNotes">Catatan</span>
+        </button>
+        <button class="nav-item" data-view="stats" type="button">
+          <span data-icon="barChart"></span>
+          <span class="nav-label" data-i18n="viewStats">Statistik</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sakura-sidebar-deco" id="sidebarSakuraDeco"></div>
+        <div class="mini-progress-card" id="sidebarProgressCard">
+          <div class="mini-progress-top">
+            <span data-i18n="todayProgress">Progres Hari Ini</span>
+            <strong id="sidebarProgressPct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebarProgressBar" style="width:0%"></div>
+          </div>
+          <div class="mini-progress-meta" id="sidebarProgressMeta">0 / 0 selesai</div>
+        </div>
+
+        <div class="sidebar-utility-row">
+          <button class="icon-btn" id="sakuraToggleBtn" type="button" title="Kelopak Sakura" aria-label="Toggle kelopak sakura">
+            <span class="sakura-mini sm" id="sakuraToggleIcon"></span>
+          </button>
+          <button class="icon-btn" id="langToggleBtn" type="button" title="Ganti Bahasa (ID/EN)">
+            <span class="lang-chip" id="langLabel">ID</span>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="Ubah Tema Terang/Gelap" aria-label="Ubah tema">
+            <span data-icon="moon" id="themeIconWrap"></span>
+          </button>
+          <button class="icon-btn" id="settingsBtn" type="button" title="Pengaturan & Cadangan Data" aria-label="Pengaturan">
+            <span data-icon="settings"></span>
+          </button>
+          <button class="icon-btn" id="printBtn" type="button" title="Cetak Planner" aria-label="Cetak">
+            <span data-icon="printer"></span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="openSidebarBtn" type="button" aria-label="Buka menu">
+            <span data-icon="menu"></span>
+          </button>
+          <div class="page-heading">
+            <h1 id="pageTitle">Beranda</h1>
+            <span class="page-subtitle" id="pageSubtitle"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="search-trigger" id="commandPaletteBtn" type="button" aria-label="Cari cepat">
+            <span data-icon="search"></span>
+            <span class="search-trigger-text" data-i18n="searchPlaceholder">Cari tugas, catatan, menu...</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <div class="live-clock" id="liveClock" aria-live="off">--:--</div>
+          <button class="btn btn-primary btn-sm topbar-add-btn" id="topbarNewTaskBtn" type="button">
+            <span data-icon="plus"></span>
+            <span class="hide-xs" data-i18n="add">Tambah</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="view-container" id="viewContainer" tabindex="-1">
+        <!-- Active view renders here -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi bawah">
+      <button class="mbn-item active" data-view="dashboard" type="button">
+        <span data-icon="home"></span>
+        <span data-i18n="navShortHome">Beranda</span>
+      </button>
+      <button class="mbn-item" data-view="daily" type="button">
+        <span data-icon="sun"></span>
+        <span data-i18n="navShortDaily">Harian</span>
+      </button>
+      <button class="mbn-item" data-view="weekly" type="button">
+        <span data-icon="columns"></span>
+        <span data-i18n="navShortWeekly">Minggu</span>
+      </button>
+      <button class="mbn-item" data-view="monthly" type="button">
+        <span data-icon="calendar"></span>
+        <span data-i18n="navShortMonthly">Bulan</span>
+      </button>
+      <button class="mbn-item" data-view="habits" type="button">
+        <span data-icon="flame"></span>
+        <span data-i18n="navShortHabits">Habit</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div class="modal-overlay hidden" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modalDialog">
+      <!-- Dynamic modal content -->
+    </div>
+  </div>
+
+  <!-- Slide-over Day Drawer (for Monthly view) -->
+  <div class="drawer-overlay hidden" id="drawerOverlay">
+    <aside class="drawer-panel" id="drawerPanel" aria-label="Detail hari">
+      <!-- Dynamic drawer content -->
+    </aside>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div class="palette-overlay hidden" id="paletteOverlay" role="dialog" aria-modal="true" aria-label="Pencarian cepat">
+    <div class="palette-dialog">
+      <div class="palette-input-wrap">
+        <span data-icon="search"></span>
+        <input type="text" id="paletteInput" autocomplete="off" placeholder="Ketik perintah, tugas, atau catatan..." />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-results" id="paletteResults"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts (ordered, compatible with file:// and http://) -->
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/sakura.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
